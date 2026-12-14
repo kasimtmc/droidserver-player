@@ -1,5 +1,6 @@
 //! Video ekranları: klasörler ve izlemeye devam, klasör içeriği, oynatıcı (kalınan yerden, alt yazılarla).
 
+use crate::progress::{SunProgress, SunSlider};
 use crate::ui::{Bar, Load, Loaded, duration_text, io, slot};
 use crate::{Ctx, Screen};
 use droidserver_player_core::downloads::video_key;
@@ -134,10 +135,7 @@ fn VideoRow(ctx: Ctx, folder: String, item: VideoItem, show_folder: bool) {
                 content = {
                     Text(line.clone(), max_lines = 1);
                     if let Some(p) = progress {
-                        LinearProgressIndicator(
-                            progress = move || p,
-                            modifier = Modifier.fill_max_width().padding_hv(0.dp(), 4.dp()),
-                        );
+                        SunProgress(p, modifier = Modifier.padding_hv(0.dp(), 4.dp()));
                     }
                 },
             );
@@ -503,9 +501,9 @@ fn VideoControls(
             Column(
                 modifier = Modifier.fill_max_width().padding_hv(16.dp(), 8.dp()),
                 content = {
-                    Slider(
+                    SunSlider(
                         value = value,
-                        on_value_change = { dragging = Some(it) },
+                        on_value_change = |v| dragging = Some(v),
                         on_value_change_finished = Some(Rc::new({
                             let p = p.clone();
                             move || {

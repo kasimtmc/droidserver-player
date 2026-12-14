@@ -6,6 +6,7 @@
 mod downloads_ui;
 mod music;
 mod player;
+mod progress;
 mod session;
 mod settings_screen;
 mod store;

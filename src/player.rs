@@ -1,6 +1,7 @@
 //! Müzik çalar: KompozR'un oynatıcısı (yalnız ses; Android'de arka planda çalar, sistemin medya denetimlerinde
 //! görünür), çekirdeğin kuyruğu, kuyruğun diske ve sunucuya kaydı, dinlenme bildirimi.
 
+use crate::progress::{SunProgress, SunSlider};
 use crate::session::Session;
 use crate::store;
 use crate::ui::{Bar, duration_text, io};
@@ -218,7 +219,7 @@ pub fn MiniPlayer(session: Rc<Session>, player: MusicPlayer, on_open: impl Fn() 
         content = {
             Column(
                 content = {
-                    LinearProgressIndicator(progress = move || progress, modifier = Modifier.fill_max_width());
+                    SunProgress(progress, modifier = Modifier.padding_hv(8.dp(), 0.dp()));
                     Row(
                         modifier = Modifier.padding_hv(12.dp(), 6.dp()),
                         vertical_alignment = Alignment::CenterVertically,
@@ -338,9 +339,9 @@ pub fn NowPlayingScreen(
                         let dur = p.duration_ms().max(0);
                         let pos = p.position_ms().max(0);
                         let value = dragging.unwrap_or(if dur > 0 { pos as f32 / dur as f32 } else { 0.0 });
-                        Slider(
+                        SunSlider(
                             value = value,
-                            on_value_change = { dragging = Some(it) },
+                            on_value_change = |v| dragging = Some(v),
                             on_value_change_finished = Some(Rc::new({
                                 let p = p.clone();
                                 move || {
