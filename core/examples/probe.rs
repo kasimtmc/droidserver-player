@@ -48,6 +48,26 @@ fn main() {
                     }
                 }
                 println!("izlemeye devam: {:?}", v.continue_watching().map(|l| l.len()));
+                // İndirme ve kaldığı yerden devam: ilk videoyu indir, yarıya kırp, yeniden indir.
+                if let Ok(c) = v.continue_watching()
+                    && let Some(e) = c.first()
+                {
+                    use droidserver_player_core::http::Http;
+                    let dest = std::env::temp_dir().join("dsp-probe.part");
+                    let _ = std::fs::remove_file(&dest);
+                    let full = http.download(&e.item.url, &dest, &mut |_, _| {}, &|| false);
+                    let whole = std::fs::read(&dest).unwrap_or_default();
+                    let half = whole.len() / 2;
+                    std::fs::write(&dest, &whole[..half]).unwrap();
+                    let mut calls = Vec::new();
+                    let resumed = http.download(&e.item.url, &dest, &mut |n, t| calls.push((n, t)), &|| false);
+                    let same = std::fs::read(&dest).unwrap_or_default() == whole;
+                    println!(
+                        "indirme: {full:?}; yarıdan devam: {resumed:?}, ilk ilerleme {:?}, aynı dosya: {same}",
+                        calls.first()
+                    );
+                    let _ = std::fs::remove_file(&dest);
+                }
             }
         }
     }

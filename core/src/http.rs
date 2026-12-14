@@ -2,6 +2,7 @@
 //! istemcisini.
 
 use crate::error::{Error, Result};
+use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Method {
@@ -59,6 +60,23 @@ impl Response {
 /// HTTP istemcisi. Bloklar: arayüz iş parçacığında çağrılmamalı.
 pub trait Http: Send + Sync {
     fn send(&self, request: Request) -> Result<Response>;
+
+    /// [`url`]'yi [`dest`]'e indirir; dosya varsa kaldığı yerden (Range) devam eder, sunucu aralık vermezse baştan
+    /// yazar. [`progress`]: (inen toplam, bilinen boyut). [`cancel`] `true` dönerse durur
+    /// ([`Error::Network`], "iptal edildi"). Dönen: dosyanın boyutu. Varsayılan: belleğe alıp yazar (testler).
+    fn download(
+        &self,
+        url: &str,
+        dest: &Path,
+        progress: &mut dyn FnMut(u64, Option<u64>),
+        cancel: &dyn Fn() -> bool,
+    ) -> Result<u64> {
+        let _ = cancel;
+        let body = self.send(Request::get(url))?.ok()?.body;
+        std::fs::write(dest, &body).map_err(|e| Error::Network(e.to_string()))?;
+        progress(body.len() as u64, Some(body.len() as u64));
+        Ok(body.len() as u64)
+    }
 }
 
 /// ureq ile gerçek istemci: HTTP hata kodları hata değil yanıt olarak döner ([`Response::ok`] denetler).
@@ -114,5 +132,60 @@ impl Http for UreqHttp {
         let status = response.status().as_u16();
         let body = response.body_mut().with_config().limit(64 * 1024 * 1024).read_to_vec().map_err(net)?;
         Ok(Response { status, body })
+    }
+
+    fn download(
+        &self,
+        url: &str,
+        dest: &Path,
+        progress: &mut dyn FnMut(u64, Option<u64>),
+        cancel: &dyn Fn() -> bool,
+    ) -> Result<u64> {
+        use std::io::{Read, Write};
+        let io = |e: std::io::Error| Error::Network(e.to_string());
+        let have = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+        let mut request = self.agent.get(url);
+        if have > 0 {
+            request = request.header("Range", &format!("bytes={have}-"));
+        }
+        let mut response = request.call().map_err(|e| Error::Network(e.to_string()))?;
+        let status = response.status().as_u16();
+        // 416: dosya zaten tam.
+        if status == 416 && have > 0 {
+            return Ok(have);
+        }
+        if !(200..300).contains(&status) {
+            return Response { status, body: Vec::new() }.ok().map(|_| 0);
+        }
+        let resumed = status == 206 && have > 0;
+        let length = response.headers().get("Content-Length").and_then(|v| v.to_str().ok()?.parse::<u64>().ok());
+        let total = length.map(|l| if resumed { l + have } else { l });
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .append(resumed)
+            .truncate(!resumed)
+            .open(dest)
+            .map_err(io)?;
+        let mut done = if resumed { have } else { 0 };
+        let mut reader = response.body_mut().as_reader();
+        let mut buf = vec![0u8; 256 * 1024];
+        loop {
+            if cancel() {
+                return Err(Error::Network("iptal edildi".into()));
+            }
+            let n = reader.read(&mut buf).map_err(io)?;
+            if n == 0 {
+                break;
+            }
+            file.write_all(&buf[..n]).map_err(io)?;
+            done += n as u64;
+            progress(done, total);
+        }
+        file.flush().map_err(io)?;
+        if let Some(t) = total.filter(|t| *t != done) {
+            return Err(Error::Network(format!("eksik indi ({done}/{t} bayt)")));
+        }
+        Ok(done)
     }
 }
