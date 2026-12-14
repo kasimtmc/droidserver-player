@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DroidServer Player
+Comment=Player for DroidServer's music and video services
+Comment[tr]=DroidServer'ın müzik ve video hizmetleri için oynatıcı
+Exec=droidserver-player
+Icon=droidserver-player
+Terminal=false
+Categories=AudioVideo;Audio;Video;Player;

@@ -23,9 +23,9 @@ kompoz-platform = { git = "https://github.com/kasimtmc/KompozR", tag = "v0.2.0",
 [package.metadata.kompoz]
 name = "DroidServer Player"
 id = "com.plyg.droidserver.player"
-summary = "DroidServer Player, made with KompozR"
+summary = "Player for DroidServer's music and video services"
 icons = ["icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-256.png"]
-categories = ["Utility"]
+categories = ["AudioVideo"]
 
 # A workspace of its own (not a member of a workspace above it); core/ is the UI-free core (its tests run without KompozR).
 [workspace]

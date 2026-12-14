@@ -20,7 +20,25 @@ val rustPackage: String = providers.gradleProperty("kompozr.package").orElse("dr
 // (its [package.metadata.kompoz]), else the showcase's id with the crate's name after it.
 val appId: String? = providers.gradleProperty("kompozr.applicationId").orNull
 val appLabel: String = providers.gradleProperty("kompozr.label").orElse("DroidServer Player").get()
-val appVersion: String = providers.gradleProperty("kompozr.versionName").orElse("0.2.0").get()
+// Sürüm: `-PappVersion=1.2.3` (yayın iş akışı etiketten verir; Cargo.toml'daki sürümle aynı olmalı).
+val appVersion: String = providers.gradleProperty("appVersion")
+    .orElse(providers.gradleProperty("kompozr.versionName")).orElse("0.1.0").get()
+
+// versionCode DroidServer'daki gibi: 1.2.3 → 1020399, 1.3.0-beta.1 → 1030001.
+fun versionCodeOf(version: String): Int {
+    val m = Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z]*\.?(\d+)?)?$""").matchEntire(version)
+        ?: error("Geçersiz sürüm: $version (beklenen 1.2.3 veya 1.3.0-beta.1)")
+    val (major, minor, patch) = m.destructured.toList().take(3).map { it.toInt() }
+    require(minor < 100 && patch < 100) { "Alt sürüm ve yama 100'den küçük olmalı: $version" }
+    val suffix = if ('-' !in version) 99 else (m.groupValues[4].toIntOrNull() ?: 0).coerceAtMost(98)
+    return ((major * 100 + minor) * 100 + patch) * 100 + suffix
+}
+
+// Yayın imzası ortam değişkenlerinden (GitHub Actions secrets). Yerelde yoksa debug anahtarıyla imzalanır
+// (telefonda denemek için; yayın iş akışı anahtarsız çalışmaz).
+val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE_FILE")
+// Mimari başına ayrı APK (`-Pkompozr.splitAbis=true`, yayında): her biri yalnız kendi kütüphanesini taşır.
+val splitAbis: Boolean = providers.gradleProperty("kompozr.splitAbis").orNull == "true"
 val minSdkLevel = 29
 val ndkRelease = "29.0.14206865"
 
@@ -37,10 +55,40 @@ android {
         manifestPlaceholders["kompozrLabel"] = appLabel
         minSdk = minSdkLevel
         targetSdk = 36
-        versionCode = 2
+        versionCode = versionCodeOf(appVersion)
         versionName = appVersion
-        ndk {
-            abiFilters += rustAbis
+        // (bölünmüş yayında ABI'leri splits seçer; ikisi birden olamaz)
+        if (!splitAbis) {
+            ndk {
+                abiFilters += rustAbis
+            }
+        }
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
+            vcsInfo.include = false
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = splitAbis
+            reset()
+            include(*rustAbis.toTypedArray())
+            isUniversalApk = false
         }
     }
 

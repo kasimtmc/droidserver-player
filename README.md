@@ -6,8 +6,18 @@
 müziklerinizi ve videolarınızı evde ve internetten tek uygulamadan dinleyin ve izleyin. Rust ve
 [KompozR](https://github.com/kasimtmc/KompozR) ile yazılır; Android ve masaüstünde (Linux, Windows, macOS) aynı kod.
 
-> **Durum:** geliştiriliyor, henüz sürüm yok. Yapılacaklar DroidServer'ın
+> **Durum:** ilk sürümler. Yapılacaklar DroidServer'ın
 > [PLAN.md](https://github.com/kasimtmc/droidserver/blob/master/PLAN.md) dosyasında, Faz 28.
+
+## İndirme
+
+[Sürümler](https://github.com/kasimtmc/droidserver-player/releases) sayfasından:
+
+- **Android** (10 ve üstü): `droidserver-player-<sürüm>-android-arm64-v8a.apk` telefonların çoğu için;
+  `armeabi-v7a` eski 32 bitlik telefonlar, `x86_64` öykünücüler içindir.
+- **Linux** (x86_64): `droidserver-player-<sürüm>-linux-x86_64.tar.gz`; açıp `droidserver-player`'ı çalıştırın.
+  Oynatma için GStreamer 1.22 ve üstü ile `gst-plugins-base`, `gst-plugins-good` gerekir (H.264 için `gst-libav`).
+- `SHA256SUMS` dosyaların özetleridir.
 
 ## Ne gerekir?
 

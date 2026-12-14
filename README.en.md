@@ -6,8 +6,18 @@ A free client for [DroidServer](https://github.com/kasimtmc/droidserver)'s music
 the music and videos on your phone, at home and over the internet, from one app. Written in Rust with
 [KompozR](https://github.com/kasimtmc/KompozR); the same code on Android and the desktop (Linux, Windows, macOS).
 
-> **Status:** in development, no release yet. The plan is in DroidServer's
+> **Status:** early releases. The plan is in DroidServer's
 > [PLAN.md](https://github.com/kasimtmc/droidserver/blob/master/PLAN.md), Phase 28 (in Turkish).
+
+## Download
+
+From the [Releases](https://github.com/kasimtmc/droidserver-player/releases) page:
+
+- **Android** (10 and later): `droidserver-player-<version>-android-arm64-v8a.apk` for most phones; `armeabi-v7a` is
+  for older 32-bit phones, `x86_64` for emulators.
+- **Linux** (x86_64): `droidserver-player-<version>-linux-x86_64.tar.gz`; unpack it and run `droidserver-player`.
+  Playback needs GStreamer 1.22 or later with `gst-plugins-base` and `gst-plugins-good` (`gst-libav` for H.264).
+- `SHA256SUMS` holds the files' checksums.
 
 ## What you need
 
