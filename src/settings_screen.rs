@@ -79,6 +79,12 @@ fn check(cfg: &ServerConfig) -> Vec<String> {
     out
 }
 
+/// Video alanındaki yazı bir API anahtarı mı (herkese açık adres değil).
+fn is_key(text: &str) -> bool {
+    let t = text.trim();
+    !t.is_empty() && !t.contains("/v/") && !t.contains("://")
+}
+
 fn video_text(cfg: Option<&ServerConfig>) -> String {
     match cfg.and_then(|c| c.video.as_ref().map(|v| (c, v))) {
         Some((_, VideoAccess::Key { key })) => key.clone(),
@@ -155,6 +161,9 @@ pub fn SettingsScreen(settings: Settings, on_save: impl Fn(Settings) + 'static, 
                         label = slot(kompozable_lambda!(|| Text("API anahtarı ya da herkese açık adres"))),
                         placeholder = slot(kompozable_lambda!(|| Text("http://…/v/…/"))),
                         single_line = true,
+                        // Anahtar gizli, herkese açık adres açık.
+                        visual_transformation =
+                            if is_key(&video) { PasswordVisualTransformation() } else { VisualTransformation::None },
                     );
                     for line in message {
                         Text(line);
