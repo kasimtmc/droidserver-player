@@ -13,8 +13,8 @@ müziklerinizi ve videolarınızı evde ve internetten tek uygulamadan dinleyin 
 
 [Sürümler](https://github.com/kasimtmc/droidserver-player/releases) sayfasından:
 
-- **Android** (10 ve üstü): `droidserver-player-<sürüm>-android-arm64-v8a.apk` telefonların çoğu için;
-  `armeabi-v7a` eski 32 bitlik telefonlar, `x86_64` öykünücüler içindir.
+- **Android** (10 ve üstü): `droidserver-player-<sürüm>-android-arm64-v8a.apk` telefonlar için,
+  `x86_64` öykünücüler içindir. 32 bitlik telefonlar (`armeabi-v7a`) için paket şimdilik yok.
 - **Linux** (x86_64): `droidserver-player-<sürüm>-linux-x86_64.tar.gz`; açıp `droidserver-player`'ı çalıştırın.
   Oynatma için GStreamer 1.22 ve üstü ile `gst-plugins-base`, `gst-plugins-good` gerekir (H.264 için `gst-libav`).
 - `SHA256SUMS` dosyaların özetleridir.

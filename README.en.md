@@ -13,8 +13,8 @@ the music and videos on your phone, at home and over the internet, from one app.
 
 From the [Releases](https://github.com/kasimtmc/droidserver-player/releases) page:
 
-- **Android** (10 and later): `droidserver-player-<version>-android-arm64-v8a.apk` for most phones; `armeabi-v7a` is
-  for older 32-bit phones, `x86_64` for emulators.
+- **Android** (10 and later): `droidserver-player-<version>-android-arm64-v8a.apk` for phones,
+  `x86_64` for emulators. There is no package for 32-bit phones (`armeabi-v7a`) yet.
 - **Linux** (x86_64): `droidserver-player-<version>-linux-x86_64.tar.gz`; unpack it and run `droidserver-player`.
   Playback needs GStreamer 1.22 or later with `gst-plugins-base` and `gst-plugins-good` (`gst-libav` for H.264).
 - `SHA256SUMS` holds the files' checksums.
