@@ -31,7 +31,12 @@ impl MusicPlayer {
     }
 
     /// Kuyruğu oynatıcıya verir (çalarak ya da duraklatılmış).
-    fn load(&self, session: &Session, q: Queue, play: bool) {
+    fn load(&self, session: &Session, mut q: Queue, play: bool) {
+        // Sonuna gelinmiş parça (kuyruk bitmiş, ya da son saniyelerinde kapatılmış) baştan açılır; o konumdan çalmak
+        // hemen biter. (Süre sunucudan: duraklatılmış yüklenen parçayı oynatıcı çalınana dek açmıyor.)
+        if q.current_item().is_some_and(|i| i.duration > 0 && q.position_ms + 2000 >= u64::from(i.duration) * 1000) {
+            q.position_ms = 0;
+        }
         let items = Self::items(session, &q);
         let start = q.current.unwrap_or(0) as i32;
         let position = q.position_ms;
