@@ -1,10 +1,10 @@
 //! İlerleme çubukları: 10 işaretli iz ve güneş simgeli tutamak (Çalıyor ve video sürgüleri, ince çubuklar).
 
 use kompoz::graphics::material_shapes::MaterialShapes;
+use kompoz::graphics::vector::{ImageVectorBuilder, add_path_nodes};
 use kompoz::prelude::draw::DrawScope;
 use kompoz::prelude::*;
 use std::rc::Rc;
-use std::sync::Arc;
 
 /// İzdeki adımlar: başta ve her %10'da birer nokta (11 nokta, 10 adım).
 const MARKS: u32 = 10;
@@ -13,10 +13,38 @@ const SUN: Dp = Dp(26.0);
 /// İnce çubuğun güneşi.
 const SMALL_SUN: Dp = Dp(14.0);
 
-/// Güneş: Material'in "Sunny" şekli, `color` renginde.
+/// Güneş: Material'in "Sunny" şekli, `color` renginde. (Şekil vektör simge olarak çizilir: KompozR v0.2.0'da
+/// Android'de şekilli arka plan merkezden ilk köşeye ince bir dikiş bırakıyor; KompozR'a bildirildi.)
 #[kompozable]
 fn Sun(size: Dp, color: Color, #[default(Modifier)] modifier: Modifier) {
-    Box(modifier = modifier.size(size).background(color, Arc::new(MaterialShapes::Sunny().to_shape(0))));
+    let image = remember(sunny);
+    VectorIcon(image, None, modifier = modifier.size(size), tint = color);
+}
+
+/// "Sunny" çokgeninin 24x24 vektör simgesi.
+fn sunny() -> ImageVector {
+    let cubics = MaterialShapes::Sunny().cubics();
+    let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+    for c in cubics {
+        for (x, y) in [(c.anchor0_x(), c.anchor0_y()), (c.anchor1_x(), c.anchor1_y())] {
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+        }
+    }
+    let k = 24.0 / (x1 - x0).max(y1 - y0);
+    let p = |x: f32, y: f32| format!("{:.3},{:.3}", (x - x0) * k, (y - y0) * k);
+    let mut d = format!("M{}", p(cubics[0].anchor0_x(), cubics[0].anchor0_y()));
+    for c in cubics {
+        d += &format!(
+            "C{} {} {}",
+            p(c.control0_x(), c.control0_y()),
+            p(c.control1_x(), c.control1_y()),
+            p(c.anchor1_x(), c.anchor1_y())
+        );
+    }
+    d += "Z";
+    let mut b = ImageVectorBuilder::new(Dp(24.0), Dp(24.0), 24.0, 24.0);
+    named_args!(b.add_path(add_path_nodes(&d), fill = Some(Brush::from(Color::Black))));
+    b.build()
 }
 
 /// İzi çizer: `from`'dan `to`'ya; dolu kısım (`fraction`'a dek) ince bir çizgi, boş kısım yalnızca noktalar.
