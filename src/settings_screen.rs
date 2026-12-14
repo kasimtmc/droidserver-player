@@ -104,8 +104,9 @@ pub fn SettingsScreen(settings: Settings, on_save: impl Fn(Settings) + 'static, 
     let first = old.is_none();
     let scroll = remember_scroll_state();
 
+    // Klavye açıkken alanlar onun üstünde kalsın (odaklanan alan kaydırılarak görünür).
     Column(
-        modifier = Modifier.fill_max_size(),
+        modifier = Modifier.fill_max_size().ime_padding(),
         content = {
             Bar(if first { "DroidServer'a bağlan".to_string() } else { "Ayarlar".to_string() }, on_back.clone(), || {});
             Column(

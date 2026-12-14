@@ -127,6 +127,7 @@ fn color_scheme(dark: bool) -> ColorScheme {
 
 #[kompozable]
 pub fn App() {
+    session::install_media_http();
     let mut settings = remember(mutable_state_of(Settings::load()));
     MaterialTheme(
         color_scheme = color_scheme(is_system_in_dark_theme()),
@@ -195,7 +196,7 @@ fn Main(settings: Settings, on_settings: impl Fn(Settings) + 'static) {
             // Geniş pencere (masaüstü, tablet): yan ray; telefon: alt çubuk.
             if c.max_width() >= 600.dp() {
                 Row(
-                    modifier = Modifier.fill_max_size().safe_drawing_padding(),
+                    modifier = Modifier.fill_max_size(),
                     content = {
                         NavigationRail(
                             content = {
@@ -231,6 +232,7 @@ fn Main(settings: Settings, on_settings: impl Fn(Settings) + 'static) {
                 );
             } else {
                 Scaffold(
+                    content_window_insets = WindowInsets(),
                     bottom_bar = {
                         Column(
                             content = {

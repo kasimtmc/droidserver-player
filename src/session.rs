@@ -2,7 +2,7 @@
 
 use crate::store::data_dir;
 use droidserver_player_core::downloads::{DownloadKind, Downloads, song_key, video_key};
-use droidserver_player_core::http::{Http, UreqHttp};
+use droidserver_player_core::http::{Http, Request, UreqHttp};
 use droidserver_player_core::server::ServerConfig;
 use droidserver_player_core::subsonic::{Song, SubsonicClient};
 use droidserver_player_core::video::{ItemKind, VideoClient, VideoItem};
@@ -95,4 +95,19 @@ fn video_item_json(i: &VideoItem) -> serde_json::Value {
         "name": i.name, "path": i.path, "type": if i.kind == ItemKind::Hls { "hls" } else { "file" }, "size": i.size,
         "duration": i.duration, "url": i.url, "subtitles": i.subtitles.iter().map(|s| serde_json::json!({"lang": s.lang, "url": s.url})).collect::<Vec<_>>(),
     })
+}
+
+/// KompozR (v0.2.0) Android'de medya modüllerinin HTTP istemcisini kurmuyor (Linux, macOS ve Windows kuruyor); o
+/// olmadan harici alt yazı dosyaları indirilmez, alt yazı görünmez. Kurulu değilse bizimkini verir.
+/// KompozR'a bildirildi (14 Aralık 2026); düzeltilmiş sürüme geçince bu kaldırılır.
+pub fn install_media_http() {
+    if kompoz::media_engine::media_http_client().is_none() {
+        kompoz::media_engine::set_media_http_client(Some(media_get));
+    }
+}
+
+fn media_get(url: &str) -> Option<Vec<u8>> {
+    static HTTP: std::sync::OnceLock<UreqHttp> = std::sync::OnceLock::new();
+    let response = HTTP.get_or_init(UreqHttp::new).send(Request::get(url)).ok()?;
+    response.ok().ok().map(|r| r.body)
 }
