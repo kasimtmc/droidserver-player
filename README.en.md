@@ -2,12 +2,11 @@
 
 [Türkçe](README.md)
 
-A free client for [DroidServer](https://github.com/kasimtmc/droidserver)'s music and video services: listen to and watch
+A free client for [DroidServer](https://plyground.org/droidserver/)'s music and video services: listen to and watch
 the music and videos on your phone, at home and over the internet, from one app. Written in Rust with
 [KompozR](https://github.com/kasimtmc/KompozR); the same code on Android and the desktop (Linux, Windows, macOS).
 
-> **Status:** early releases. The plan is in DroidServer's
-> [PLAN.md](https://github.com/kasimtmc/droidserver/blob/master/PLAN.md), Phase 28 (in Turkish).
+> **Status:** early releases.
 
 ## Download
 

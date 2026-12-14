@@ -2,12 +2,11 @@
 
 [English](README.en.md)
 
-[DroidServer](https://github.com/kasimtmc/droidserver)'ın müzik ve video hizmetleri için ücretsiz istemci: telefondaki
+[DroidServer](https://plyground.org/droidserver/)'ın müzik ve video hizmetleri için ücretsiz istemci: telefondaki
 müziklerinizi ve videolarınızı evde ve internetten tek uygulamadan dinleyin ve izleyin. Rust ve
 [KompozR](https://github.com/kasimtmc/KompozR) ile yazılır; Android ve masaüstünde (Linux, Windows, macOS) aynı kod.
 
-> **Durum:** ilk sürümler. Yapılacaklar DroidServer'ın
-> [PLAN.md](https://github.com/kasimtmc/droidserver/blob/master/PLAN.md) dosyasında, Faz 28.
+> **Durum:** ilk sürümler.
 
 ## İndirme
 
