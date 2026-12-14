@@ -1,0 +1,19 @@
+[package]
+name = "droidserver-player-core"
+description = "DroidServer Player's core: DroidServer's music (Subsonic) and video clients, the play queue, downloads"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[features]
+default = ["net"]
+# The real HTTP client (ureq, rustls); without it the core is used with an `Http` of the caller's (tests).
+net = ["dep:ureq"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+md-5 = "0.10"
+getrandom = "0.3"
+ureq = { version = "3", optional = true }
