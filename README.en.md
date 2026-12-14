@@ -20,10 +20,13 @@ the music and videos on your phone, at home and over the internet, from one app.
 
 ## Layout
 
-- [`core/`](core): the UI-free Rust core. DroidServer's Subsonic and video clients, connection settings; next the play
-  queue, syncing where you left off, the cache and offline downloads. Its tests run without KompozR:
+- [`core/`](core): the UI-free Rust core. DroidServer's Subsonic and video clients, connection settings, the play queue,
+  the rules for where you left off, offline downloads (resumed where they stopped). Its tests run without KompozR:
   `cargo test -p droidserver-player-core`.
-- [`src/`](src): the UI with KompozR (Material 3) and playback (KompozR's player; ExoPlayer on Android).
+- [`src/`](src): the UI with KompozR (Material 3) and playback (KompozR's player; ExoPlayer on Android, playing in the
+  background, controlled from the notification and the lock screen). Music: artists, albums, playlists, starred,
+  search, the queue (across devices, on the server). Video: folders, continue watching, subtitles, where you left off.
+  Downloads: listening and watching offline.
 - [`android/`](android): Android's Gradle project.
 
 ## Building
@@ -33,8 +36,14 @@ cargo run                                   # on the desktop
 cargo test -p droidserver-player-core       # the core's tests
 ```
 
-The Android package is built with KompozR's tool, from inside KompozR's repository:
-`cargo xtask package android --manifest-path <this folder>/Cargo.toml`.
+Android: with [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) and the Android SDK/NDK, `./gradlew assembleDebug` in
+`android/` (`-Pkompozr.abis=arm64-v8a` for phones only).
+
+Trying it headless (KompozR's script; settings under `XDG_DATA_HOME`):
+
+```sh
+KOMPOZ_HEADLESS=1 KOMPOZ_SCRIPT="realtime; sleep 2000; shot screen.png; quit" cargo run
+```
 
 Trying the core against a real server (keys and passwords aren't printed):
 

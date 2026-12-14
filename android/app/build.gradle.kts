@@ -14,6 +14,8 @@ val rustAbis: List<String> =
 // The crate whose library the app is (`-Pkompozr.crate=webview`: examples/webview, the WebView's engine checked on
 // Android by `cargo xtask android webview-check`), the showcase's by default; another crate's app is another app.
 val rustCrate: String = providers.gradleProperty("kompozr.crate").orElse("droidserver_player").get()
+// Cargo's package of that library (its name has a hyphen where the library's has an underscore).
+val rustPackage: String = providers.gradleProperty("kompozr.package").orElse("droidserver-player").get()
 // Another app packaged in this project (`cargo xtask package android --package <crate>`): its own id, name and version
 // (its [package.metadata.kompoz]), else the showcase's id with the crate's name after it.
 val appId: String? = providers.gradleProperty("kompozr.applicationId").orNull
@@ -66,6 +68,7 @@ dependencies {
 abstract class CargoNdk : DefaultTask() {
     @get:Input abstract val abis: ListProperty<String>
     @get:Input abstract val crate: Property<String>
+    @get:Input abstract val pkg: Property<String>
     @get:Input abstract val profile: Property<String>
     @get:Input abstract val workspace: Property<String>
     @get:Input abstract val ndkDirectory: Property<String>
@@ -79,7 +82,7 @@ abstract class CargoNdk : DefaultTask() {
         out.deleteRecursively()
         val cargo = mutableListOf("ndk")
         abis.get().forEach { cargo += listOf("-t", it) }
-        cargo += listOf("--platform", platform.get().toString(), "rustc", "-p", crate.get(), "--lib")
+        cargo += listOf("--platform", platform.get().toString(), "rustc", "-p", pkg.get(), "--lib")
         cargo += listOf("--crate-type", "cdylib", "--profile", profile.get())
         exec.exec {
             workingDir = File(workspace.get())
@@ -108,6 +111,7 @@ abstract class CargoNdk : DefaultTask() {
 val cargoNdk = tasks.register<CargoNdk>("cargoNdk") {
     abis.set(rustAbis)
     crate.set(rustCrate)
+    pkg.set(rustPackage)
     profile.set(providers.gradleProperty("kompozr.cargoProfile"))
     workspace.set(kompozrWorkspace.path)
     ndkDirectory.set(androidComponents.sdkComponents.sdkDirectory.map { it.dir("ndk/$ndkRelease").asFile.path })

@@ -1,4 +1,4 @@
-//! DroidServer'ın müzik hizmeti için Subsonic istemcisi (`<api kökü>/rest`, JSON). Giriş her istekte yeni bir tuzla
+//! DroidServer'ın müzik hizmeti için Subsonic istemcisi (sunucu kökünde `/rest`, JSON). Giriş her istekte yeni bir tuzla
 //! `u` + `t` (md5(parola + tuz)) + `s`: parola ağda gitmez. Akış ve kapak adresleri de kimliği taşır; oynatıcıya ve
 //! resim yükleyiciye doğrudan verilir.
 
@@ -165,9 +165,9 @@ pub struct SubsonicClient {
 }
 
 impl SubsonicClient {
-    /// [`base`]: `<api kökü>/rest`'in üstü, yani [`crate::server::ServerConfig::api`].
-    pub fn new(http: Arc<dyn Http>, api: &str, account: MusicAccount) -> Self {
-        SubsonicClient { http, base: format!("{}/rest", api.trim_end_matches('/')), account }
+    /// [`origin`]: sunucunun kökü ([`crate::server::ServerConfig::origin`]); Subsonic API'si `<kök>/rest`.
+    pub fn new(http: Arc<dyn Http>, origin: &str, account: MusicAccount) -> Self {
+        SubsonicClient { http, base: format!("{}/rest", origin.trim_end_matches('/')), account }
     }
 
     /// Kimlik parametreleri (yeni tuzla).
@@ -383,7 +383,7 @@ mod tests {
         let fake = Arc::new(Fake { replies, seen: Mutex::new(Vec::new()) });
         let c = SubsonicClient::new(
             fake.clone(),
-            "http://h:8080/api",
+            "http://h:8080",
             MusicAccount { user: "ali".into(), password: "gizli".into() },
         );
         (c, fake)
@@ -407,7 +407,7 @@ mod tests {
         c.ping().unwrap();
         c.ping().unwrap();
         let seen = fake.seen.lock().unwrap();
-        assert!(seen[0].url.starts_with("http://h:8080/api/rest/ping?"));
+        assert!(seen[0].url.starts_with("http://h:8080/rest/ping?"));
         assert_eq!(seen[0].method, Method::Get);
         let q = query(&seen[0].url);
         let get = |k: &str| q.iter().find(|(a, _)| a == k).map(|(_, v)| v.clone()).unwrap();
@@ -512,7 +512,7 @@ mod tests {
     fn adresler() {
         let (c, _) = client(vec![]);
         let s = c.stream_url("s 1");
-        assert!(s.starts_with("http://h:8080/api/rest/stream?u=ali&t="));
+        assert!(s.starts_with("http://h:8080/rest/stream?u=ali&t="));
         assert!(s.ends_with("&id=s%201") && !s.contains("f=json"));
         assert!(c.cover_url("al1", Some(300)).ends_with("&id=al1&size=300"));
     }

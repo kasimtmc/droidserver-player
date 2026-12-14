@@ -72,7 +72,7 @@ fn main() {
         }
     }
     if let (Some(user), Some(password)) = (env("DS_MUSIC_USER"), env("DS_MUSIC_PASSWORD")) {
-        let s = SubsonicClient::new(http, &cfg.api(), MusicAccount { user, password });
+        let s = SubsonicClient::new(http, &cfg.origin, MusicAccount { user, password });
         println!("müzik ping: {:?}", s.ping().map_err(|e| e.to_string()));
         println!("sanatçı: {:?}", s.artists().map(|a| a.len()));
         println!(

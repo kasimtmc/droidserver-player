@@ -10,11 +10,16 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- DroidServer'a bağlanmak (API, akış, indirme). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:enableOnBackInvokedCallback="true"
+        android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher"
         android:label="${kompozrLabel}"
         android:theme="@style/KompozTheme">
+        <!-- usesCleartextTraffic: DroidServer evde çoğunlukla http:// ile çalışır (ExoPlayer'ın akışı da). -->
 
         <!-- configChanges keeps the activity (and the app in it) across rotation, size, density, dark mode, language
              and text size: KompozR lays out again. An app that enters picture-in-picture (a video player:

@@ -27,9 +27,12 @@ impl Reporter {
         due.then(|| self.mark(position, now))
     }
 
-    /// Duraklatma, atlama, kapatma: konum değiştiyse hemen.
+    /// Duraklatma, atlama, kapatma: konum değiştiyse hemen. Hiç oynamadıysa (konum 0, gönderilmiş yok) gönderilmez:
+    /// açılamayan video kalınan yeri silmesin.
     pub fn flush(&mut self, position: u32, now: u64) -> Option<u32> {
-        (self.last_sent.map(|(p, _)| p) != Some(position)).then(|| self.mark(position, now))
+        let unchanged = self.last_sent.map(|(p, _)| p) == Some(position);
+        let never_played = self.last_sent.is_none() && position == 0;
+        (!unchanged && !never_played).then(|| self.mark(position, now))
     }
 
     fn mark(&mut self, position: u32, now: u64) -> u32 {
@@ -63,5 +66,10 @@ mod tests {
         assert_eq!(r.flush(20, 119), None, "aynı konum yeniden gönderilmez");
         assert_eq!(r.tick(20, 200), None, "duraklatılmışken");
         assert_eq!(r.tick(21, 201), Some(21));
+
+        let mut r = Reporter::default();
+        assert_eq!(r.flush(0, 5), None, "hiç oynamadı: kalınan yer silinmez");
+        assert_eq!(r.flush(7, 6), Some(7));
+        assert_eq!(r.flush(0, 7), Some(0), "başa sarıldı");
     }
 }

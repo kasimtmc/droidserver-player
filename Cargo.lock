@@ -213,8 +213,11 @@ name = "droidserver-player"
 version = "0.1.0"
 dependencies = [
  "droidserver-player-core",
+ "getrandom 0.3.4",
  "kompoz",
  "kompoz-platform",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

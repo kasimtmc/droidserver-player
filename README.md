@@ -20,10 +20,13 @@ müziklerinizi ve videolarınızı evde ve internetten tek uygulamadan dinleyin 
 
 ## Yapı
 
-- [`core/`](core): arayüzden bağımsız Rust çekirdeği. DroidServer'ın Subsonic ve video istemcileri, bağlantı ayarları;
-  sırada çalma kuyruğu, kalınan yerin eşitlenmesi, önbellek ve çevrimdışı indirme. Testleri KompozR'suz çalışır:
+- [`core/`](core): arayüzden bağımsız Rust çekirdeği. DroidServer'ın Subsonic ve video istemcileri, bağlantı ayarları,
+  çalma kuyruğu, kalınan yer kuralları, çevrimdışı indirme (kaldığı yerden devam eder). Testleri KompozR'suz çalışır:
   `cargo test -p droidserver-player-core`.
-- [`src/`](src): KompozR ile arayüz (Material 3) ve oynatma (KompozR'un oynatıcısı; Android'de ExoPlayer).
+- [`src/`](src): KompozR ile arayüz (Material 3) ve oynatma (KompozR'un oynatıcısı; Android'de ExoPlayer, arka planda
+  çalar, bildirimde ve kilit ekranında denetlenir). Müzik: sanatçılar, albümler, çalma listeleri, yıldızlılar, arama,
+  kuyruk (cihazlar arası, sunucuda). Video: klasörler, izlemeye devam, alt yazılar, kalınan yer. İndirilenler:
+  çevrimdışı dinleme ve izleme.
 - [`android/`](android): Android'in Gradle projesi.
 
 ## Derleme
@@ -33,8 +36,14 @@ cargo run                                   # masaüstünde
 cargo test -p droidserver-player-core       # çekirdeğin testleri
 ```
 
-Android paketi KompozR'un aracıyla, KompozR deposunun içinden:
-`cargo xtask package android --manifest-path <bu klasör>/Cargo.toml`.
+Android: [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) ve Android SDK/NDK ile `android/` içinde
+`./gradlew assembleDebug` (yalnızca telefon için `-Pkompozr.abis=arm64-v8a`).
+
+Ekransız deneme (KompozR'un betiği; ayarlar `XDG_DATA_HOME` altında):
+
+```sh
+KOMPOZ_HEADLESS=1 KOMPOZ_SCRIPT="realtime; sleep 2000; shot ekran.png; quit" cargo run
+```
 
 Gerçek bir sunucuya karşı çekirdek denemesi (anahtar ve parola yazdırılmaz):
 
