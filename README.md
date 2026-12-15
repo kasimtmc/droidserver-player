@@ -1,5 +1,9 @@
 # DroidServer Player
 
+<p align="center">
+  <a href="https://github.com/kasimtmc/KompozR"><img src="https://raw.githubusercontent.com/kasimtmc/KompozR/main/docs/badges/kompozr-badge-animated.svg" alt="Powered by KompozR · Written in Rust"></a>
+</p>
+
 [English](README.en.md)
 
 [DroidServer](https://plyground.org/droidserver/)'ın müzik ve video hizmetleri için ücretsiz istemci: telefondaki
